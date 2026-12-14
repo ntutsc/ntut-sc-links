@@ -1,4 +1,4 @@
-import {clean,asset,endpoint,getContent,renderPortal} from './common.js?v=2';
+import {clean,asset,endpoint,getContent,renderPortal} from './common.js?v=background1';
 const root=document.getElementById('app')
 async function show(){
  try{
@@ -17,3 +17,4 @@ function count(e){
 root.addEventListener('click',count)
 root.addEventListener('auxclick',count)
 show()
+

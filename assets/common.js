@@ -1,7 +1,7 @@
 import {icons} from './icons.js';
 
 export const labels={chat:"意見交流",search:"案件查詢",law:"法規",report:"財務",instagram:"Instagram",vote:"選舉",newspaper:"新聞",train:"交通",book:"閱讀",video:"影片",calendar:"行事曆",people:"團隊",link:"連結",file:"文件",mail:"信件",mic:"直播",form:"表單",megaphone:"公告",heart:"關懷",globe:"網站",school:"校園",scale:"權益"};
-export const palette={sky:'晴空藍',rose:'磚瓦紅',ink:'墨青綠'}
+export const palette={sky:'晴空藍',rose:'磚瓦紅',ink:'墨青綠',ig:'議會 IG'}
 export const asset=file=>new URL(file,import.meta.url).href
 export const siteUrl=()=>new URL('../',import.meta.url).href
 export function esc(s){
@@ -22,6 +22,10 @@ export function clean(d){
  const name=str(d.name,26,1),english=str(d.english,66),byline=str(d.byline,55),instagram=str(d.instagram,30).replace(/^@/,'')
  if(!/^[a-zA-Z0-9_.]*$/.test(instagram))throw Error('Instagram 請填帳號，無需貼上網址。')
  if(!Object.hasOwn(palette,d.tone))throw Error('請選擇主題色。')
+ const background=d.background??(d.tone==='ig'?'solid':'illustrated')
+ if(!['illustrated','solid'].includes(background))throw Error('請選擇背景樣式。')
+ const backgroundColor=d.backgroundColor??'#F3F1EB'
+ if(typeof backgroundColor!=='string'||!/^#[0-9a-fA-F]{6}$/.test(backgroundColor))throw Error('背景色請使用六碼 HEX 色碼。')
  const logo=str(d.logo,225000);
  if(logo&&!/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/]+=*$/.test(logo))throw Error('請重新上傳 JPG、PNG 或 WebP 圖片。')
  const ids=new Set()
@@ -32,7 +36,7 @@ export function clean(d){
   if(!isWeb(l.url))throw Error('請輸入完整的 https:// 或 http:// 網址。')
   return {id:str(l.id,60,1),category:str(l.category,12,1),title:str(l.title,48,1),desc:str(l.desc,80),url:str(l.url,1500,1),icon:Object.hasOwn(labels,l.icon)?l.icon:'link',visible:l.visible}
  })
- return {name,english,byline,instagram,tone:d.tone,logo,links}
+ return {name,english,byline,instagram,tone:d.tone,background,backgroundColor,logo,links}
 }
 export function visibleData(d){
  const doc=clean(d)
@@ -83,12 +87,13 @@ export function renderPortal(root,data,preview=false){
  const d=visibleData(data), links=d.links, categories=[...new Set(links.map(v=>v.category))]
  const photo=d.logo||asset('congress.jpg')
  const top=siteUrl()
- root.className='portal theme-'+d.tone+(preview?' mini':'')
+ root.className='portal theme-'+d.tone+' background-'+d.background+(preview?' mini':'')
+ root.style.setProperty('--background-color',d.backgroundColor)
  root.innerHTML=`<div class="skyline" aria-hidden="true"><div class="clouds"></div><div class="school"></div><div class="city"></div><div class="grain"></div></div>
  <main class="column">
   <header class="profile">
    <div class="tools">${d.instagram?`<a class="round" href="https://www.instagram.com/${esc(d.instagram)}/" target="_blank" rel="noopener noreferrer" aria-label="Instagram @${esc(d.instagram)}">${icon('instagram',21)}</a>`:'<span></span>'}
-   <button class="round share-page" aria-label="分享首頁" title="分享首頁">${icon('share',20)}</button></div>
+   <div class="page-actions"><button class="round copy-page" aria-label="複製首頁網址" title="複製首頁網址">${icon('copy',20)}</button><button class="round share-page" aria-label="分享首頁" title="分享首頁">${icon('share',20)}</button></div></div>
    <img class="badge" src="${esc(photo)}" width="94" height="94" alt="${esc(d.name)}標誌">
    <h1 class="${d.name.length>9?'long':''}">${esc(d.name)}</h1>
    ${d.english?`<p class="english" lang="en">${esc(d.english)}</p>`:''}
@@ -99,6 +104,7 @@ export function renderPortal(root,data,preview=false){
   <footer>${d.instagram?`<a target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/${esc(d.instagram)}/">${icon('instagram',16)} @${esc(d.instagram)}</a>`:''}
   ${!preview?`<a href="${esc(top)}admin/" aria-label="進入網站管理">${icon('lock',14)} 網站管理</a>`:''}</footer>
  </main>`
+ root.querySelector('.copy-page').onclick=()=>copy(top)
  root.querySelector('.share-page').onclick=()=>share({title:d.name,url:top},true)
  const list=root.querySelector('.results')
  function filter(idx=0){
@@ -107,8 +113,9 @@ export function renderPortal(root,data,preview=false){
    <a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" class="destination" data-id="${esc(l.id)}">
    <span class="emblem">${icon(l.icon,25)}</span>
    <span class="details"><strong>${esc(l.title)}</strong>${l.desc?`<small>${esc(l.desc)}</small>`:''}</span></a>
-   <button class="ib more" data-share="${i}" title="分享連結" aria-label="分享「${esc(l.title)}」">${icon('more',22)}</button>
+   <div class="tile-actions"><button class="ib copy-link" data-copy="${i}" title="複製連結" aria-label="複製「${esc(l.title)}」連結">${icon('copy',19)}</button><button class="ib more" data-share="${i}" title="分享連結" aria-label="分享「${esc(l.title)}」">${icon('more',22)}</button></div>
   </article>`).join('')||'<p class="empty">目前沒有公開的連結。</p>'
+  list.querySelectorAll('[data-copy]').forEach(btn=>btn.onclick=()=>copy(items[Number(btn.dataset.copy)].url))
   list.querySelectorAll('[data-share]').forEach(btn=>btn.onclick=()=>share(items[Number(btn.dataset.share)]))
  }
  const btns=root.querySelectorAll('.tabs button')
@@ -117,3 +124,4 @@ export function renderPortal(root,data,preview=false){
  })
  filter()
 }
+

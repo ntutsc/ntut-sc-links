@@ -130,3 +130,19 @@ body:has(dialog[open]){overflow:hidden}
  .school,.city{width:31vw}
  .school{left:-3%}.city{right:-2%}
 }
+
+/* IG reference accents: Canva DAHPJOVe6F4. Flat background is configurable. */
+.theme-ig{--tone:#376376;--accent:#945657;--sky:#74a2b6;--cloud:#e8aeac;--peach:#f3f1eb;--paper:#f3f1eb}
+.portal.background-solid .skyline{background:var(--background-color);background-color:var(--background-color);background-image:none}
+.portal.background-solid .skyline>div{display:none}
+.portal.background-solid .profile h1,.portal.background-solid .english,.portal.background-solid .motto{text-shadow:none}
+.theme-ig .tile{--bubble:#dfebef;--icon:#376376}
+.theme-ig .color-1{--bubble:#f6e5e4;--icon:#945657}
+.theme-ig .color-2{--bubble:#e9eddf;--icon:#557765}
+
+.page-actions,.tile-actions{display:flex;align-items:center;gap:3px;flex:none}
+.tile-actions{margin-right:7px}
+.tile-actions .more{margin-right:0}
+.copy-link{color:var(--tone);width:35px;height:40px}
+@media(max-width:600px){.tile-actions{gap:0;margin-right:2px}.copy-link{width:30px}.tile-actions .more{width:30px}.destination{gap:9px}.details strong{font-size:1rem}}
+
