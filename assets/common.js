@@ -96,7 +96,7 @@ export function renderPortal(root,data,preview=false){
  root.style.setProperty('--background-color',d.backgroundColor)
  root.style.setProperty('--background-image',d.backgroundImage?'url("'+d.backgroundImage+'")':'none')
 
- root.innerHTML=`<div class="skyline" aria-hidden="true"><div class="clouds"></div><div class="school"></div><div class="city"></div><div class="grain"></div></div>
+ root.innerHTML=`<div class="skyline" aria-hidden="true"><div class="clouds"></div><div class="school"></div><div class="city"><svg class="gate-logo-layer" viewBox="0 0 600 665" aria-hidden="true"><g transform="matrix(1 -.073 .127 1 315 140)"><image href="https://sec.ntut.edu.tw/var/file/27/1027/img/920/916415378.jpg" x="13" y="3" width="89" height="47" preserveAspectRatio="xMidYMid meet" style="mix-blend-mode:multiply"/></g></svg></div><div class="grain"></div></div>
  <main class="column">
   <header class="profile">
    <div class="tools">${d.instagram?`<a class="round" href="https://www.instagram.com/${esc(d.instagram)}/" target="_blank" rel="noopener noreferrer" aria-label="Instagram @${esc(d.instagram)}">${icon('instagram',21)}</a>`:'<span></span>'}
@@ -131,5 +131,6 @@ export function renderPortal(root,data,preview=false){
  })
  filter()
 }
+
 
 
