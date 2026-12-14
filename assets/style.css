@@ -146,3 +146,12 @@ body:has(dialog[open]){overflow:hidden}
 .copy-link{color:var(--tone);width:35px;height:40px}
 @media(max-width:600px){.tile-actions{gap:0;margin-right:2px}.copy-link{width:30px}.tile-actions .more{width:30px}.destination{gap:9px}.details strong{font-size:1rem}}
 
+
+.portal.background-image .skyline{background:var(--background-color) var(--background-image) center top/cover no-repeat}
+.portal.background-image .skyline>div{display:none}
+.portal.background-image.image-fit-contain .skyline{background-size:contain}
+.portal.background-image.image-fit-repeat .skyline{background-size:auto;background-repeat:repeat}
+.portal.background-image .profile h1,.portal.background-image .english,.portal.background-image .motto{text-shadow:0 1px 4px var(--paper),0 0 12px var(--paper)}
+.badge{aspect-ratio:1;flex-shrink:0;max-width:none}
+@media(max-width:400px){.tools .round{width:34px;height:34px}.page-actions{gap:2px}}
+
