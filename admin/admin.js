@@ -1,4 +1,4 @@
-import {icon,esc,asset,siteUrl,labels,palette,clean,isWeb,getContent,visibleData,renderPortal,popup,tell} from '../assets/common.js?v=image2'
+import {icon,esc,asset,siteUrl,labels,palette,clean,isWeb,getContent,visibleData,renderPortal,popup,tell} from '../assets/common.js?v=officiallogo1'
 import {googleClient,request} from './github.js?v=3'
 import {parseRoster} from './import.js?v=4'
 const root=document.getElementById('editor')
@@ -399,5 +399,6 @@ function teamPanel(members){
 
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]'))$('#look')?.classList.remove('viewing')})
 login()
+
 
 
