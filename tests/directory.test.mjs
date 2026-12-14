@@ -53,7 +53,7 @@ test('前端和雲端使用相同的連結資料格式',async()=>{
 test('首頁不渲染已隱藏的連結，分類可切換',()=>{
  const buttons=[0,1,2,3].map(index=>({dataset:{index},setAttribute(){}}))
  const list={querySelectorAll:()=>[]},share={}
- const root={querySelector:s=>s==='.results'?list:share,querySelectorAll:()=>buttons}
+ const root={style:{setProperty(){}},querySelector:s=>s==='.results'?list:share,querySelectorAll:()=>buttons}
  renderPortal(root,after)
  assert.equal((list.innerHTML.match(/<article/g)||[]).length,current.links.length)
  assert(!list.innerHTML.includes(current.links[0].url))
@@ -92,3 +92,22 @@ test('支援 CSV 引號、信箱清單與欄位指定，忽略其他欄中的信
  assert.deepEqual(parseRoster(' A@EXAMPLE.COM\n b@example.com\na@example.com').emails,['a@example.com','b@example.com'])
  assert.throws(()=>parseRoster('"無結尾'))
 })
+
+test('背景選項可保存、舊資料相容，拒絕不合法色碼',()=>{
+ const legacy=clean({...current,background:undefined,backgroundColor:undefined})
+ assert.equal(legacy.background,'illustrated')
+ const ig=clean({...legacy,tone:'ig',background:undefined})
+ assert.equal(ig.background,'solid')
+ assert.equal(clean({...ig,backgroundColor:'#E8AEAC'}).backgroundColor,'#E8AEAC')
+ assert.throws(()=>clean({...ig,backgroundColor:'url(https://example.com)'}))
+ assert.throws(()=>clean({...ig,background:'unexpected'}))
+})
+test('每筆連結與首頁提供獨立複製按鈕',()=>{
+ const list={querySelectorAll:()=>[]}
+ const root={style:{setProperty(){}},querySelector:s=>s==='.results'?list:{},querySelectorAll:()=>[]}
+ renderPortal(root,current)
+ assert.match(root.innerHTML,/copy-page/)
+ assert.equal((list.innerHTML.match(/data-copy=/g)||[]).length,current.links.filter(l=>l.visible).length)
+ assert.match(list.innerHTML,/複製「/)
+})
+
