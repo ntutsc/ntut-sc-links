@@ -5,7 +5,7 @@ const sites=['https://ntutsc.github.io','https://ntut-justintsai-grad.github.io'
 const keys=createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'))
 // Same field allowlist as assets/common.js. Ignore all extra data.
 export const labels={chat:"意見交流",search:"案件查詢",law:"法規",report:"財務",instagram:"Instagram",vote:"選舉",newspaper:"新聞",train:"交通",book:"閱讀",video:"影片",calendar:"行事曆",people:"團隊",link:"連結",file:"文件",mail:"信件",mic:"直播",form:"表單",megaphone:"公告",heart:"關懷",globe:"網站",school:"校園",scale:"權益"};
-export const palette={sky:'晴空藍',rose:'磚瓦紅',ink:'墨青綠'}
+export const palette={sky:'晴空藍',rose:'磚瓦紅',ink:'墨青綠',ig:'議會 IG'}
 export const isWeb=u=>{
  try{
   const p=new URL(u)
@@ -17,6 +17,10 @@ export function clean(d){
  const name=str(d.name,26,1),english=str(d.english,66),byline=str(d.byline,55),instagram=str(d.instagram,30).replace(/^@/,'')
  if(!/^[a-zA-Z0-9_.]*$/.test(instagram))throw Error('Instagram 請填帳號，無需貼上網址。')
  if(!Object.hasOwn(palette,d.tone))throw Error('請選擇主題色。')
+ const background=d.background??(d.tone==='ig'?'solid':'illustrated')
+ if(!['illustrated','solid'].includes(background))throw Error('請選擇背景樣式。')
+ const backgroundColor=d.backgroundColor??'#F3F1EB'
+ if(typeof backgroundColor!=='string'||!/^#[0-9a-fA-F]{6}$/.test(backgroundColor))throw Error('背景色請使用六碼 HEX 色碼。')
  const logo=str(d.logo,225000);
  if(logo&&!/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/]+=*$/.test(logo))throw Error('請重新上傳 JPG、PNG 或 WebP 圖片。')
  const ids=new Set()
@@ -27,7 +31,7 @@ export function clean(d){
   if(!isWeb(l.url))throw Error('請輸入完整的 https:// 或 http:// 網址。')
   return {id:str(l.id,60,1),category:str(l.category,12,1),title:str(l.title,48,1),desc:str(l.desc,80),url:str(l.url,1500,1),icon:Object.hasOwn(labels,l.icon)?l.icon:'link',visible:l.visible}
  })
- return {name,english,byline,instagram,tone:d.tone,logo,links}
+ return {name,english,byline,instagram,tone:d.tone,background,backgroundColor,logo,links}
 }
 
 Deno.serve(async http=>{
@@ -104,3 +108,4 @@ Deno.serve(async http=>{
   return send(data,data?.error==='denied'?403:data?.error==='conflict'?409:data?.error?400:200)
  }catch{return fail('unavailable',503)}
 })
+
