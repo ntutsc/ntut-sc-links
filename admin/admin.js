@@ -1,4 +1,4 @@
-import {icon,esc,asset,siteUrl,labels,palette,clean,isWeb,getContent,visibleData,renderPortal,popup,tell} from '../assets/common.js?v=2'
+import {icon,esc,asset,siteUrl,labels,palette,clean,isWeb,getContent,visibleData,renderPortal,popup,tell} from '../assets/common.js?v=background1'
 import {googleClient,request} from './github.js?v=3'
 import {parseRoster} from './import.js?v=4'
 const root=document.getElementById('editor')
@@ -180,6 +180,12 @@ function brandPanel(){
  ${field('標語','byline',draft.byline,55)}
  ${field('Instagram 帳號','instagram',draft.instagram,30,'placeholder="ntut_sc"')}
  <fieldset><legend>主題色</legend><div class="swatches">${Object.entries(palette).map(([id,label])=>`<label><input type="radio" name="tone" value="${id}" ${draft.tone===id?'checked':''}><span class="theme-${id}">${label}</span></label>`).join('')}</div></fieldset>
+ <fieldset><legend>背景樣式</legend><div class="swatches">
+ <label><input type="radio" name="background" value="illustrated" ${draft.background==='illustrated'?'checked':''}><span>校園插畫</span></label>
+ <label><input type="radio" name="background" value="solid" ${draft.background==='solid'?'checked':''}><span>純色背景</span></label>
+ </div></fieldset>
+ <label class="field">純色背景色<input type="color" name="backgroundColor" value="${esc(draft.backgroundColor)}"></label>
+ <small>議會 IG 配色參考 Canva 原稿霧藍與柔粉；純色背景不顯示插畫、漸層及顆粒。選色後可預覽，儲存外觀後再發布。</small>
  <p class="error" role="alert"></p><button class="solid">儲存外觀</button></form>`
  let logo=draft.logo
  $('#choose').onclick=()=>$('#imagefile').click()
@@ -198,7 +204,13 @@ function brandPanel(){
  }
  function values(){return {...draft,...Object.fromEntries(new FormData($('#brand'))),logo}}
  function preview(){try{$('#brand').dataset.dirty='true';$('#undo').disabled=true;if($('#publish'))$('#publish').disabled=true;renderPortal($('#preview'),clean(values()),true);$('#brand .error').textContent=''}catch(e){$('#brand .error').textContent=e.message}}
- $('#brand').oninput=preview
+ $('#brand').oninput=e=>{
+  if(e.target.name==='tone'&&e.target.value==='ig'){
+   $('#brand').elements.background.value='solid'
+   $('#brand').elements.backgroundColor.value='#f3f1eb'
+  }
+  preview()
+ }
  $('#brand').onsubmit=e=>{e.preventDefault();update(values(),'外觀已加入草稿')}
 }
 function download(name,value){
@@ -364,3 +376,4 @@ function teamPanel(members){
 
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]'))$('#look')?.classList.remove('viewing')})
 login()
+
