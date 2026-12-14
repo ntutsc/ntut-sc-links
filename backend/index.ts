@@ -18,9 +18,14 @@ export function clean(d){
  if(!/^[a-zA-Z0-9_.]*$/.test(instagram))throw Error('Instagram 請填帳號，無需貼上網址。')
  if(!Object.hasOwn(palette,d.tone))throw Error('請選擇主題色。')
  const background=d.background??(d.tone==='ig'?'solid':'illustrated')
- if(!['illustrated','solid'].includes(background))throw Error('請選擇背景樣式。')
+ if(!['illustrated','solid','image'].includes(background))throw Error('請選擇背景樣式。')
  const backgroundColor=d.backgroundColor??'#F3F1EB'
  if(typeof backgroundColor!=='string'||!/^#[0-9a-fA-F]{6}$/.test(backgroundColor))throw Error('背景色請使用六碼 HEX 色碼。')
+ const backgroundImage=d.backgroundImage??''
+ if(typeof backgroundImage!=='string'||backgroundImage.length>400000||(backgroundImage&&!/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/]+=*$/.test(backgroundImage)))throw Error('背景圖片格式或大小不正確，請重新上傳。')
+ const backgroundFit=d.backgroundFit??'cover'
+ if(!['cover','contain','repeat'].includes(backgroundFit))throw Error('請選擇圖片顯示方式。')
+ if(background==='image'&&!backgroundImage)throw Error('請先上傳背景圖片。')
  const logo=str(d.logo,225000);
  if(logo&&!/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/]+=*$/.test(logo))throw Error('請重新上傳 JPG、PNG 或 WebP 圖片。')
  const ids=new Set()
@@ -31,7 +36,7 @@ export function clean(d){
   if(!isWeb(l.url))throw Error('請輸入完整的 https:// 或 http:// 網址。')
   return {id:str(l.id,60,1),category:str(l.category,12,1),title:str(l.title,48,1),desc:str(l.desc,80),url:str(l.url,1500,1),icon:Object.hasOwn(labels,l.icon)?l.icon:'link',visible:l.visible}
  })
- return {name,english,byline,instagram,tone:d.tone,background,backgroundColor,logo,links}
+ return {name,english,byline,instagram,tone:d.tone,background,backgroundColor,backgroundImage,backgroundFit,logo,links}
 }
 
 Deno.serve(async http=>{
@@ -108,4 +113,5 @@ Deno.serve(async http=>{
   return send(data,data?.error==='denied'?403:data?.error==='conflict'?409:data?.error?400:200)
  }catch{return fail('unavailable',503)}
 })
+
 
