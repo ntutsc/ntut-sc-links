@@ -110,4 +110,13 @@ test('每筆連結與首頁提供獨立複製按鈕',()=>{
  assert.equal((list.innerHTML.match(/data-copy=/g)||[]).length,current.links.filter(l=>l.visible).length)
  assert.match(list.innerHTML,/複製「/)
 })
+test('背景圖片需有有效圖片內容，支援三種顯示方式',()=>{
+ const image='data:image/png;base64,aGVsbG8='
+ for(const fit of ['cover','contain','repeat'])assert.equal(clean({...current,background:'image',backgroundImage:image,backgroundFit:fit}).backgroundFit,fit)
+ assert.throws(()=>clean({...current,background:'image'}))
+ assert.throws(()=>clean({...current,background:'image',backgroundImage:'https://example.org/track.png'}))
+ assert.throws(()=>clean({...current,backgroundImage:'data:image/svg+xml;base64,aA=='}))
+ assert.throws(()=>clean({...current,backgroundFit:'stretch'}))
+ assert.throws(()=>clean({...current,backgroundImage:'a'.repeat(400001)}))
+})
 
