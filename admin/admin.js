@@ -1,4 +1,4 @@
-import {icon,esc,asset,siteUrl,labels,palette,clean,isWeb,getContent,visibleData,renderPortal,popup,tell} from '../assets/common.js?v=background1'
+import {icon,esc,asset,siteUrl,labels,palette,clean,isWeb,getContent,visibleData,renderPortal,popup,tell} from '../assets/common.js?v=image2'
 import {googleClient,request} from './github.js?v=3'
 import {parseRoster} from './import.js?v=4'
 const root=document.getElementById('editor')
@@ -182,12 +182,35 @@ function brandPanel(){
  <fieldset><legend>主題色</legend><div class="swatches">${Object.entries(palette).map(([id,label])=>`<label><input type="radio" name="tone" value="${id}" ${draft.tone===id?'checked':''}><span class="theme-${id}">${label}</span></label>`).join('')}</div></fieldset>
  <fieldset><legend>背景樣式</legend><div class="swatches">
  <label><input type="radio" name="background" value="illustrated" ${draft.background==='illustrated'?'checked':''}><span>校園插畫</span></label>
+ <label><input type="radio" name="background" value="image" ${draft.background==='image'?'checked':''}><span>上傳圖片</span></label>
  <label><input type="radio" name="background" value="solid" ${draft.background==='solid'?'checked':''}><span>純色背景</span></label>
  </div></fieldset>
  <label class="field">純色背景色<input type="color" name="backgroundColor" value="${esc(draft.backgroundColor)}"></label>
+ <div class="background-upload"><button class="sub" id="background-choose" type="button">上傳背景圖片</button><button class="bare" id="background-remove" type="button">移除背景圖片</button><input hidden type="file" id="background-file" accept="image/jpeg,image/png,image/webp"><small>JPG、PNG、WebP，最多 5 MB；會自動縮圖壓縮。圖片發布後可被訪客查看。</small><img id="background-photo" alt="背景圖片預覽" ${draft.backgroundImage?'src="'+esc(draft.backgroundImage)+'"':'hidden'}></div>
+ <label class="field">背景圖片顯示方式<select name="backgroundFit">${[['cover','填滿畫面（可能裁切）'],['contain','完整顯示'],['repeat','重複鋪排']].map(([v,t])=>'<option value="'+v+'" '+(draft.backgroundFit===v?'selected':'')+'>'+t+'</option>').join('')}</select></label>
  <small>議會 IG 配色參考 Canva 原稿霧藍與柔粉；純色背景不顯示插畫、漸層及顆粒。選色後可預覽，儲存外觀後再發布。</small>
  <p class="error" role="alert"></p><button class="solid">儲存外觀</button></form>`
- let logo=draft.logo
+ let logo=draft.logo,backgroundImage=draft.backgroundImage
+ $('#background-choose').onclick=()=>$('#background-file').click()
+ $('#background-remove').onclick=()=>{backgroundImage='';$('#background-photo').removeAttribute('src');$('#background-photo').hidden=true;$('#brand').elements.background.value='solid';preview()}
+ $('#background-file').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return
+  if(file.size>5*1024*1024||!/^image\/(png|jpeg|webp)$/.test(file.type))return tell('請上傳 5 MB 以內的 JPG、PNG 或 WebP')
+  const form=$('#brand'),button=$('#background-choose');button.disabled=true
+  try{
+   const img=await createImageBitmap(file)
+   if(!img.width||!img.height||img.width*img.height>60000000){img.close();throw Error('圖片尺寸過大，請先縮小。')}
+   const canvas=document.createElement('canvas');let out=''
+   for(const max of [1920,1440,1080]){
+    const ratio=Math.min(1,max/Math.max(img.width,img.height));canvas.width=Math.max(1,Math.round(img.width*ratio));canvas.height=Math.max(1,Math.round(img.height*ratio));canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height)
+    for(const quality of [.85,.7,.5]){out=canvas.toDataURL('image/webp',quality);if(out.length<=400000)break}
+    if(out.length<=400000)break
+   }
+   img.close();if(out.length>400000)throw Error('壓縮後仍過大，請選擇較簡單的背景。')
+   if(!form.isConnected)return
+   backgroundImage=out;$('#background-photo').src=out;$('#background-photo').hidden=false;form.elements.background.value='image';preview();tell('背景圖片已載入，請儲存外觀')
+  }catch(err){tell(err.message||'圖片讀取失敗，請換一張再試。')}finally{button.disabled=false;e.target.value=''}
+ }
  $('#choose').onclick=()=>$('#imagefile').click()
  $('#standard').onclick=()=>{logo='';$('#photo').src=asset('congress.jpg');preview()}
  $('#imagefile').onchange=async e=>{
@@ -202,7 +225,7 @@ function brandPanel(){
    $('#photo').src=logo;preview()
   }catch{tell('讀取圖片失敗，請換一張再試。')}
  }
- function values(){return {...draft,...Object.fromEntries(new FormData($('#brand'))),logo}}
+ function values(){return {...draft,...Object.fromEntries(new FormData($('#brand'))),logo,backgroundImage}}
  function preview(){try{$('#brand').dataset.dirty='true';$('#undo').disabled=true;if($('#publish'))$('#publish').disabled=true;renderPortal($('#preview'),clean(values()),true);$('#brand .error').textContent=''}catch(e){$('#brand .error').textContent=e.message}}
  $('#brand').oninput=e=>{
   if(e.target.name==='tone'&&e.target.value==='ig'){
@@ -376,4 +399,5 @@ function teamPanel(members){
 
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]'))$('#look')?.classList.remove('viewing')})
 login()
+
 
